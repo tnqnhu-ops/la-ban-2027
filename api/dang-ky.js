@@ -33,11 +33,20 @@ export default {
     if (!data.name || !data.phone) return back(origin, 'thieu');
 
     // Solo2OS Leads chỉ có ô ghi chú, nên mức học phí và dữ liệu ngày sinh được gom vào đó.
+    // Ngày, giờ, nơi sinh đến từ các ô chọn; vẫn nhận ô gõ tay cũ nếu có.
+    const pick = (k, re) => { const v = (form.get(k) || '').trim(); return re.test(v) ? v : ''; };
+    const pad = v => v.padStart(2, '0');
+    const d = pick('ns_ngay', /^([1-9]|[12]\d|3[01])$/), m = pick('ns_thang', /^([1-9]|1[0-2])$/), y = pick('ns_nam', /^(19|20)\d\d$/);
+    const ngay = d || m || y ? `${d ? pad(d) : '??'}/${m ? pad(m) : '??'}/${y || '????'}` : clean('ngay_sinh');
+    const gh = pick('ns_gio', /^(\d|1\d|2[0-3])$/), gm = pick('ns_phut', /^([0-5]?\d)$/);
+    const gio = gh ? `${pad(gh)}:${pad(gm || '0')}${gm ? '' : ' (chưa chọn phút)'}` : form.get('ns_gio') === 'khong-ro' ? 'Không rõ' : clean('gio_sinh');
+    const chon = (form.get('ns_noi') || '').trim().slice(0, 80);
+    const noi = chon === 'khac' ? (form.get('ns_noi_khac') || '').trim().slice(0, 80) || 'Nước ngoài / Khác' : chon || clean('noi_sinh');
     const lines = [
       ['Mức học phí', MUC[form.get('muc')] || 'Chưa chọn'],
-      ['Ngày sinh', clean('ngay_sinh')],
-      ['Giờ sinh', clean('gio_sinh')],
-      ['Nơi sinh', clean('noi_sinh')],
+      ['Ngày sinh', ngay],
+      ['Giờ sinh', gio],
+      ['Nơi sinh', noi],
       ['Lời nhắn', clean('note')],
     ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
     data.note = ['La bàn 2027 · Đăng ký giữ chỗ', ...lines].join('\n').slice(0, 2000);

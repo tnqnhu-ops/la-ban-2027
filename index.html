@@ -153,6 +153,10 @@ a{color:#f2c46d}a:hover{color:#ffe0a3}
 <div style="font-size:15px;color:#c9d2e3">Đến hết 24/12 · Kèm quà Giáng sinh</div>
 <!-- LINK EARLY BIRD: thay href bằng link Solo2OS Gateway 1.800.000đ -->
 <a class="pay" data-cho-link="early-bird" href="#dang-ky" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none;background:#f2c46d;color:#14213d">Thanh toán early bird</a>
+<div class="qr-box" data-qr-for="early-bird" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:8px">
+<div class="qr-img" style="width:172px;height:172px;padding:10px;box-sizing:border-box;border-radius:14px;background:#ffffff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.4;color:#5a6478;text-align:center">Mã QR sẽ hiện khi có link thanh toán</div>
+<div style="font-size:14px;opacity:.85">Hoặc quét mã bằng điện thoại để thanh toán</div>
+</div>
 </div>
 <div style="flex:1 1 260px;padding:26px 24px;border-radius:20px;display:flex;flex-direction:column;gap:10px;align-items:center;background:#fff8ea;border:1.5px solid #14213d">
 <div style="font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#a8661c;font-weight:600">Giá thường</div>
@@ -160,6 +164,10 @@ a{color:#f2c46d}a:hover{color:#ffe0a3}
 <div style="font-size:15px;color:#3d4a63">Khi hết suất early bird hoặc sau 24/12</div>
 <!-- LINK GIÁ THƯỜNG: thay href bằng link Solo2OS Gateway 2.500.000đ -->
 <a class="pay" data-cho-link="gia-thuong" href="#dang-ky" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none;background:#14213d;color:#ffffff">Thanh toán 2.500.000đ</a>
+<div class="qr-box" data-qr-for="gia-thuong" style="margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:8px">
+<div class="qr-img" style="width:172px;height:172px;padding:10px;box-sizing:border-box;border-radius:14px;background:#ffffff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.4;color:#5a6478;text-align:center">Mã QR sẽ hiện khi có link thanh toán</div>
+<div style="font-size:14px;opacity:.85">Hoặc quét mã bằng điện thoại để thanh toán</div>
+</div>
 </div>
 </div>
 <p style="margin:0;font-size:15px;color:#3d4a63">Quà Giáng sinh cho 6 bạn early bird: Tấm gương bầu trời, để bạn soi trước Mặt Trời, Mặt Trăng, cung Mọc, số chủ đạo và năm cá nhân 2027 của mình. Đóng đăng ký khi đủ 12 chỗ.</p>
@@ -185,11 +193,17 @@ a{color:#f2c46d}a:hover{color:#ffe0a3}
 </form>
 </div>
 </section>
+<script src="js/qrcode.js"></script>
 <script>
 (function(){
  var q=new URLSearchParams(location.search).get('dang-ky');
  if(q==='ok'){var c=document.getElementById('cam-on');c.hidden=false;document.getElementById('de-lai-thong-tin').hidden=true;}
  else if(q==='loi'||q==='thieu'){var e=document.getElementById('form-loi');e.hidden=false;e.textContent=q==='thieu'?'Bạn điền giúp mình họ tên và số điện thoại nhé.':'Chưa gửi được thông tin. Bạn thử lại sau ít phút, hoặc nhắn trực tiếp cho Như.';}
+ var PAY=/^https:\/\/gateway\.solo2os\.com\/pay\/[A-Za-z0-9_-]+$/;
+ document.querySelectorAll('a.pay[data-cho-link]').forEach(function(a){
+  var href=a.getAttribute('href'),box=document.querySelector('.qr-box[data-qr-for="'+a.getAttribute('data-cho-link')+'"] .qr-img');
+  if(box&&PAY.test(href)&&typeof qrcode==='function'){var q=qrcode(0,'M');q.addData(href);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});box.setAttribute('role','img');box.setAttribute('aria-label','Mã QR thanh toán');var sv=box.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='100%';}}
+ });
  document.querySelectorAll('a.pay[data-cho-link]').forEach(function(a){
   if(a.getAttribute('href')==='#dang-ky'){a.addEventListener('click',function(ev){ev.preventDefault();alert('Link thanh toán đang được cập nhật. Bạn để lại thông tin bên dưới, Như sẽ gửi link cho bạn.');});}
  });

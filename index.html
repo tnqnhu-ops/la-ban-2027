@@ -146,10 +146,6 @@ a{color:#f2c46d}a:hover{color:#ffe0a3}
 <div style="max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:20px;align-items:center">
 <h2 style="margin:0;font-family:Lora,serif;font-weight:600;font-size:clamp(32px,4.5vw,46px);line-height:1.15">Giữ một chỗ cho chính bạn trong 12 chỗ</h2>
 <p style="margin:0;font-size:19px">Thứ Bảy 9/1/2027 · 9:00-12:00 · Quận 7, TP.HCM</p>
-<div id="qr-dang-ky-wrap" style="display:none;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.55);text-align:left">
-<div id="qr-dang-ky" role="img" aria-label="Mã QR mở phần đăng ký trên điện thoại" style="width:112px;height:112px;padding:8px;box-sizing:border-box;border-radius:12px;background:#ffffff;flex:none"></div>
-<div style="font-size:15px;max-width:240px">Đang xem trên máy tính? Quét mã để đăng ký bằng điện thoại.</div>
-</div>
 <div id="cam-on" hidden style="width:100%;padding:24px;border-radius:18px;background:#14213d;color:#ffffff">
 <div style="font-family:Lora,serif;font-size:24px;font-weight:600">Cảm ơn bạn, mình đã giữ chỗ tạm cho bạn.</div>
 <p style="margin:8px 0 0;color:#dfe5f0">Bạn thanh toán ở bước 2 bên dưới để xác nhận chỗ. Như sẽ nhắn bạn trong vòng 24 giờ.</p>
@@ -195,7 +191,6 @@ a{color:#f2c46d}a:hover{color:#ffe0a3}
  var st=new URLSearchParams(location.search).get('dang-ky');
  if(st==='ok'){document.getElementById('cam-on').hidden=false;document.getElementById('de-lai-thong-tin').hidden=true;}
  else if(st==='loi'||st==='thieu'){var e=document.getElementById('form-loi');e.hidden=false;e.textContent=st==='thieu'?'Bạn điền giúp mình họ tên và số điện thoại nhé.':'Chưa gửi được thông tin. Bạn thử lại sau ít phút, hoặc nhắn trực tiếp cho Như.';}
- if(window.matchMedia&&window.matchMedia('(min-width: 760px)').matches){var w=document.getElementById('qr-dang-ky-wrap');w.style.display='flex';ve(document.getElementById('qr-dang-ky'),location.origin+'/#dang-ky','Mã QR mở phần đăng ký trên điện thoại');}
  var PAY=/^https:\/\/gateway\.solo2os\.com\/pay\/[A-Za-z0-9_-]+$/;
  document.querySelectorAll('a.pay[data-cho-link]').forEach(function(a){
   var href=a.getAttribute('href');

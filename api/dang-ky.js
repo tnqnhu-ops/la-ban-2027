@@ -43,7 +43,7 @@ export default {
     data.note = ['La bàn 2027 · Đăng ký giữ chỗ', ...lines].join('\n').slice(0, 2000);
 
     const key = process.env.SOLO2OS_LEADS_KEY;
-    if (!key) return back(origin, 'loi');
+    if (!key) { console.warn('solo2os-leads thieu SOLO2OS_LEADS_KEY'); return back(origin, 'loi'); }
 
     const okUrl = `${origin}/?dang-ky=ok#cam-on`;
     const body = new URLSearchParams({ _key: key, _redirect: okUrl, ...data });
@@ -57,8 +57,16 @@ export default {
       });
       const loc = res.headers.get('location') || '';
       const ok = (res.status >= 200 && res.status < 300) || (res.status >= 300 && res.status < 400 && loc.startsWith(okUrl));
+      if (!ok) {
+        // Ghi lại để tìm lỗi: chỉ mã trạng thái, địa chỉ chuyển hướng không kèm tham số, và đầu câu trả lời. Không ghi khóa hay dữ liệu khách.
+        let where = '';
+        try { const u = new URL(loc, UPSTREAM); where = u.origin + u.pathname; } catch {}
+        const text = res.status >= 300 && res.status < 400 ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+        console.warn('solo2os-leads khong nhan', JSON.stringify({ status: res.status, where, text }));
+      }
       return back(origin, ok ? 'ok' : 'loi');
-    } catch {
+    } catch (err) {
+      console.warn('solo2os-leads loi ket noi', err && err.name);
       return back(origin, 'loi');
     }
   },

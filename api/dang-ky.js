@@ -30,7 +30,7 @@ export default {
 
     const clean = k => (form.get(k) || '').trim().slice(0, MAX[k]);
     const data = { name: clean('name'), phone: clean('phone'), email: clean('email') };
-    if (!data.name || !data.phone) return back(origin, 'thieu');
+    if (!data.name || !data.phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return back(origin, 'thieu');
 
     // Solo2OS Leads chỉ có ô ghi chú, nên mức học phí và dữ liệu ngày sinh được gom vào đó.
     // Ngày, giờ, nơi sinh đến từ các ô chọn; vẫn nhận ô gõ tay cũ nếu có.
@@ -42,6 +42,9 @@ export default {
     const gio = gh ? `${pad(gh)}:${pad(gm || '0')}${gm ? '' : ' (chưa chọn phút)'}` : form.get('ns_gio') === 'khong-ro' ? 'Không rõ' : clean('gio_sinh');
     const chon = (form.get('ns_noi') || '').trim().slice(0, 80);
     const noi = chon === 'khac' ? (form.get('ns_noi_khac') || '').trim().slice(0, 80) || 'Nước ngoài / Khác' : chon || clean('noi_sinh');
+    // Ngày sinh đủ ngày, tháng, năm và nơi sinh là bắt buộc, vì mỗi người được hứa một trang La bàn mang về.
+    if (!(d && m && y) && !clean('ngay_sinh')) return back(origin, 'thieu');
+    if (!noi) return back(origin, 'thieu');
     const lines = [
       ['Mức học phí', MUC[form.get('muc')] || 'Chưa chọn'],
       ['Ngày sinh', ngay],

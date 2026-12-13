@@ -42,7 +42,7 @@ export default {
     ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
     data.note = ['La bàn 2027 · Đăng ký giữ chỗ', ...lines].join('\n').slice(0, 2000);
 
-    const key = process.env.SOLO2OS_LEADS_KEY;
+    const key = (process.env.SOLO2OS_LEADS_KEY || '').trim().replace(/^["']+|["']+$/g, '').trim();
     if (!key) { console.warn('solo2os-leads thieu SOLO2OS_LEADS_KEY'); return back(origin, 'loi'); }
 
     const okUrl = `${origin}/?dang-ky=ok#cam-on`;

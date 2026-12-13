@@ -61,7 +61,7 @@ export default {
         // Ghi lại để tìm lỗi: chỉ mã trạng thái, địa chỉ chuyển hướng không kèm tham số, và đầu câu trả lời. Không ghi khóa hay dữ liệu khách.
         let where = '';
         try { const u = new URL(loc, UPSTREAM); where = u.origin + u.pathname; } catch {}
-        const text = res.status >= 300 && res.status < 400 ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+        const text = process.env.VERCEL_ENV !== 'preview' || (res.status >= 300 && res.status < 400) ? '' : (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
         console.warn('solo2os-leads khong nhan', JSON.stringify({ status: res.status, where, text }));
       }
       return back(origin, ok ? 'ok' : 'loi');

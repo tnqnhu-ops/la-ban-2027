@@ -1,8 +1,9 @@
-// Nhận form "Để lại thông tin" trên trang La bàn 2027 và chuyển sang Solo2OS Leads.
+// Nhận form "Đăng ký giữ chỗ" trên trang La bàn 2027 và chuyển sang Solo2OS Leads.
 // Khóa chiến dịch nằm trong biến môi trường SOLO2OS_LEADS_KEY trên Vercel, không nằm trong mã nguồn.
 const UPSTREAM = 'https://leads.solo2os.com/api/v1/leads';
 const LIMIT = 16384;
-const MAX = { name: 120, phone: 30, email: 160, note: 2000 };
+const MAX = { name: 120, phone: 30, email: 160, note: 1500, ngay_sinh: 20, gio_sinh: 20, noi_sinh: 80 };
+const MUC = { 'early-bird': 'Early bird 1.800.000đ', 'gia-thuong': 'Giá thường 2.500.000đ' };
 
 const back = (origin, state) =>
   new Response(null, { status: 303, headers: { Location: `${origin}/?dang-ky=${state}#${state === 'ok' ? 'cam-on' : 'de-lai-thong-tin'}`, 'Cache-Control': 'no-store' } });
@@ -28,8 +29,18 @@ export default {
     if ((form.get('website') || '').trim()) return back(origin, 'ok');
 
     const clean = k => (form.get(k) || '').trim().slice(0, MAX[k]);
-    const data = { name: clean('name'), phone: clean('phone'), email: clean('email'), note: clean('note') };
+    const data = { name: clean('name'), phone: clean('phone'), email: clean('email') };
     if (!data.name || !data.phone) return back(origin, 'thieu');
+
+    // Solo2OS Leads chỉ có ô ghi chú, nên mức học phí và dữ liệu ngày sinh được gom vào đó.
+    const lines = [
+      ['Mức học phí', MUC[form.get('muc')] || 'Chưa chọn'],
+      ['Ngày sinh', clean('ngay_sinh')],
+      ['Giờ sinh', clean('gio_sinh')],
+      ['Nơi sinh', clean('noi_sinh')],
+      ['Lời nhắn', clean('note')],
+    ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+    data.note = ['La bàn 2027 · Đăng ký giữ chỗ', ...lines].join('\n').slice(0, 2000);
 
     const key = process.env.SOLO2OS_LEADS_KEY;
     if (!key) return back(origin, 'loi');

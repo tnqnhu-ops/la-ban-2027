@@ -1,0 +1,54 @@
+// Nhận form "Để lại thông tin" trên trang La bàn 2027 và chuyển sang Solo2OS Leads.
+// Khóa chiến dịch nằm trong biến môi trường SOLO2OS_LEADS_KEY trên Vercel, không nằm trong mã nguồn.
+const UPSTREAM = 'https://leads.solo2os.com/api/v1/leads';
+const LIMIT = 16384;
+const MAX = { name: 120, phone: 30, email: 160, note: 2000 };
+
+const back = (origin, state) =>
+  new Response(null, { status: 303, headers: { Location: `${origin}/?dang-ky=${state}#${state === 'ok' ? 'cam-on' : 'de-lai-thong-tin'}`, 'Cache-Control': 'no-store' } });
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const origin = url.origin;
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+    if (request.headers.get('origin') && request.headers.get('origin') !== origin) return new Response('Forbidden', { status: 403 });
+    const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (type !== 'application/x-www-form-urlencoded') return new Response('Unsupported', { status: 415 });
+    if (Number(request.headers.get('content-length')) > LIMIT) return back(origin, 'loi');
+
+    let form;
+    try {
+      const text = await request.text();
+      if (text.length > LIMIT) return back(origin, 'loi');
+      form = new URLSearchParams(text);
+    } catch { return back(origin, 'loi'); }
+
+    // Ô bẫy chống spam: người thật không thấy ô này.
+    if ((form.get('website') || '').trim()) return back(origin, 'ok');
+
+    const clean = k => (form.get(k) || '').trim().slice(0, MAX[k]);
+    const data = { name: clean('name'), phone: clean('phone'), email: clean('email'), note: clean('note') };
+    if (!data.name || !data.phone) return back(origin, 'thieu');
+
+    const key = process.env.SOLO2OS_LEADS_KEY;
+    if (!key) return back(origin, 'loi');
+
+    const okUrl = `${origin}/?dang-ky=ok#cam-on`;
+    const body = new URLSearchParams({ _key: key, _redirect: okUrl, ...data });
+    try {
+      const res = await fetch(UPSTREAM, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20000),
+      });
+      const loc = res.headers.get('location') || '';
+      const ok = (res.status >= 200 && res.status < 300) || (res.status >= 300 && res.status < 400 && loc.startsWith(okUrl));
+      return back(origin, ok ? 'ok' : 'loi');
+    } catch {
+      return back(origin, 'loi');
+    }
+  },
+};
